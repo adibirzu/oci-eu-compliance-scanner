@@ -1,0 +1,63 @@
+# ── Python ───────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.tox/
+.coverage
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# ── Secrets / credentials ────────────────────────────────
+# NEVER commit — see CLAUDE.md global rules (no PII / no IPs / no keys)
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+*.wallet
+*.p12
+id_rsa*
+!id_rsa.pub.example
+
+# ── Terraform ────────────────────────────────────────────
+.terraform/
+.terraform.lock.hcl.local
+terraform.tfstate
+terraform.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# ── Scan output / artifacts ──────────────────────────────
+results/
+tmp/
+*.zip
+*.tar.gz
+*.log
+!docs/**/*.log
+
+# ── OS / editor ──────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ── Playwright / test artifacts ──────────────────────────
+.playwright-cli/
+playwright-report/
+test-results/

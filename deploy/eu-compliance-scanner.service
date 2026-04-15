@@ -1,0 +1,20 @@
+[Unit]
+Description=OCI EU Compliance Scanner API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opc
+WorkingDirectory=/home/opc/eu-compliance-scanner
+ExecStart=/usr/bin/python3 server.py \
+    AUTH_ARGS_PLACEHOLDER \
+    --tenancy TENANCY_OCID_PLACEHOLDER \
+    --port PORT_PLACEHOLDER \
+    --scan-on-start
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,128 @@
+{
+  "frameworks": {
+    "gdpr": {
+      "title": "GDPR",
+      "focus": "Personal data governance, privacy by design, security of processing, accountability, and lawful data transfers.",
+      "refs": ["Art.5", "Art.25", "Art.30", "Art.32", "Art.33", "Art.44"],
+      "audience": "All organizations processing personal data of individuals in the EU."
+    },
+    "nis": {
+      "title": "NIS Directive",
+      "focus": "Baseline security and incident notification for operators of essential services and digital service providers.",
+      "refs": ["Art.14", "Art.16"],
+      "audience": "First-generation EU cybersecurity directive for critical operators."
+    },
+    "nis2": {
+      "title": "NIS2 Directive",
+      "focus": "Broader scope, stronger governance accountability, stricter supervision, supply-chain security, and tighter reporting.",
+      "refs": ["Art.20", "Art.21", "Art.23"],
+      "audience": "Essential and important entities across far more sectors than NIS."
+    },
+    "dora": {
+      "title": "DORA",
+      "focus": "ICT risk management, incident reporting, resilience testing, and ICT third-party risk for financial entities.",
+      "refs": ["Art.5", "Art.6", "Art.15", "Art.17", "Art.28"],
+      "audience": "Financial sector entities and their ICT service supply chain."
+    },
+    "eu_ai_act": {
+      "title": "EU AI Act",
+      "focus": "Risk-based governance, transparency, logging, and control requirements for AI systems and GPAI models.",
+      "refs": ["Art.9", "Art.10", "Art.12", "Art.15", "Art.50"],
+      "audience": "Providers, deployers, importers, distributors, and users of AI systems in scope."
+    }
+  },
+  "supporting_frameworks": {
+    "eu": [
+      {
+        "id": "iso27001",
+        "title": "ISO/IEC 27001",
+        "value": "Information security management system foundation for GDPR, NIS2, and DORA control evidence."
+      },
+      {
+        "id": "iso22301",
+        "title": "ISO 22301",
+        "value": "Business continuity management system that strengthens DORA and NIS2 resilience evidence."
+      },
+      {
+        "id": "iso27701",
+        "title": "ISO/IEC 27701",
+        "value": "Privacy information management extension that complements GDPR accountability and privacy-by-design work."
+      },
+      {
+        "id": "iso42001",
+        "title": "ISO/IEC 42001",
+        "value": "Operational AI management framework that helps structure EU AI Act readiness."
+      },
+      {
+        "id": "eu_cybersecurity_act",
+        "title": "EU Cybersecurity Act / EUCC",
+        "value": "Useful when sovereign or regulated buyers ask for recognized EU certification narratives."
+      },
+      {
+        "id": "cyber_resilience_act",
+        "title": "EU Cyber Resilience Act",
+        "value": "Relevant for product security and secure-by-design storytelling when software suppliers are in scope."
+      }
+    ],
+    "us": [
+      {
+        "id": "nist_csf_2",
+        "title": "NIST CSF 2.0",
+        "value": "Strong organizing model for Identify-Protect-Detect-Respond-Recover plus governance language familiar to EU regulators and boards."
+      },
+      {
+        "id": "nist_privacy",
+        "title": "NIST Privacy Framework",
+        "value": "Supports GDPR operationalization for privacy engineering and processing risk management."
+      },
+      {
+        "id": "nist_ai_rmf",
+        "title": "NIST AI RMF 1.0",
+        "value": "Useful companion model for EU AI Act governance, transparency, and lifecycle controls."
+      },
+      {
+        "id": "cis_controls_v8",
+        "title": "CIS Controls v8",
+        "value": "Practical safeguards set that complements NIS2 and DORA technical hardening work."
+      },
+      {
+        "id": "cis_benchmarks",
+        "title": "CIS Benchmarks",
+        "value": "Useful infrastructure baselines already aligned with OCI-DEMO landing-zone and CIS scanner work."
+      }
+    ]
+  },
+  "nis_delta": [
+    {
+      "topic": "Scope",
+      "nis": "Focused on operators of essential services and digital service providers.",
+      "nis2": "Covers essential and important entities across many more sectors, with size-cap rules and fewer loopholes."
+    },
+    {
+      "topic": "Governance accountability",
+      "nis": "Less explicit management-body accountability.",
+      "nis2": "Management bodies must approve cybersecurity risk-management measures and can face accountability for non-compliance."
+    },
+    {
+      "topic": "Risk measures",
+      "nis": "General security requirements.",
+      "nis2": "Article 21 makes measures more explicit: incident handling, business continuity, supply-chain security, crypto, MFA, and access control."
+    },
+    {
+      "topic": "Reporting",
+      "nis": "Incident notification obligations existed but were less granular.",
+      "nis2": "Adds staged reporting, including early warning, incident notification, and final reporting."
+    },
+    {
+      "topic": "Supervision and enforcement",
+      "nis": "More uneven national implementation and supervision.",
+      "nis2": "Stronger supervisory powers, broader enforcement, and sharper penalties."
+    },
+    {
+      "topic": "Supply-chain security",
+      "nis": "Less explicit.",
+      "nis2": "Explicitly includes supply-chain and supplier relationship security as a core risk-management measure."
+    }
+  ]
+}
+

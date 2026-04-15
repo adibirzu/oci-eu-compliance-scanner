@@ -1,0 +1,265 @@
+{
+  "frameworks": {
+    "gdpr": {
+      "Art.5": {
+        "title": "Principles relating to processing of personal data",
+        "summary": "Personal data must be processed lawfully, fairly, transparently, for defined purposes, with data minimization, accuracy, storage limitation, integrity, and confidentiality.",
+        "why_important": "This is the anchor article for privacy-by-design decisions and regulator storytelling around how data is handled end to end.",
+        "oci_story": "Use private-by-default storage, lifecycle controls, logging, versioning, and data-locality architecture so the tenancy demonstrates disciplined handling of personal data.",
+        "evidence_examples": [
+          "Object Storage private access settings",
+          "Bucket versioning and retention controls",
+          "Regional deployment architecture"
+        ]
+      },
+      "Art.25": {
+        "title": "Data protection by design and by default",
+        "summary": "Controllers must embed privacy protections in system design and default configurations.",
+        "why_important": "This article is where architectural choices, default OCI settings, and platform guardrails become compliance evidence rather than just implementation detail.",
+        "oci_story": "Use Security Zones, private networking, customer-managed keys, least-privilege IAM, and secure defaults to show privacy-by-design at the platform level.",
+        "evidence_examples": [
+          "Security Zones and Cloud Guard posture",
+          "Vault / KMS configuration",
+          "Least-privilege IAM policies"
+        ]
+      },
+      "Art.30": {
+        "title": "Records of processing activities",
+        "summary": "Organizations need documented processing records, including categories of processing, recipients, transfers, and safeguards.",
+        "why_important": "Operational logging, asset inventory, and system tagging help keep processing records accurate and current.",
+        "oci_story": "Use Logging, Audit, tagging, and Data Safe inventories to keep processing-related metadata and evidence synchronized with runtime reality.",
+        "evidence_examples": [
+          "Audit logs and retention settings",
+          "System tags and inventory",
+          "Data Safe discovery and assessments"
+        ]
+      },
+      "Art.32": {
+        "title": "Security of processing",
+        "summary": "Controllers and processors must implement appropriate technical and organizational measures, including confidentiality, integrity, resilience, and testing.",
+        "why_important": "This is the core technical security article most often mapped to OCI platform controls.",
+        "oci_story": "Show IAM hardening, MFA, Bastion, encryption, logging, alarms, WAF, API Gateway, and resilience services as the practical expression of security of processing.",
+        "evidence_examples": [
+          "MFA and password policy settings",
+          "Vault and key management evidence",
+          "Logging, alarms, WAF, and API Gateway configuration"
+        ]
+      },
+      "Art.33": {
+        "title": "Notification of a personal data breach to the supervisory authority",
+        "summary": "A notifiable personal data breach must be reported to the competent supervisory authority without undue delay and, where feasible, within 72 hours.",
+        "why_important": "The strength of your logging, alerting, and incident workflow determines whether this obligation is realistic under pressure.",
+        "oci_story": "Use Audit, Logging, Log Analytics, Service Connector Hub, Notifications, and incident runbooks so detection-to-reporting is measurable and rehearsed.",
+        "evidence_examples": [
+          "Audit retention and searchability",
+          "Incident alerting and escalation",
+          "Breach-response playbooks"
+        ],
+        "reporting_window": {
+          "timeline": "72 hours where feasible",
+          "trigger": "personal data breach requiring supervisory notification"
+        }
+      },
+      "Art.44": {
+        "title": "General principle for transfers",
+        "summary": "Transfers of personal data outside the Union must preserve the level of protection guaranteed within the EU framework.",
+        "why_important": "Deployment geography, region subscriptions, and data-flow design are central to sovereignty conversations with EU buyers and regulators.",
+        "oci_story": "Use OCI EU public regions, Oracle EU Sovereign Cloud, or Dedicated Region deployment choices to support regional-control narratives and transfer minimization.",
+        "evidence_examples": [
+          "EU region subscriptions",
+          "Regional architecture diagrams",
+          "Data residency deployment options"
+        ]
+      }
+    },
+    "nis": {
+      "Art.14": {
+        "title": "Security requirements and incident notification for operators of essential services",
+        "summary": "Operators of essential services must take appropriate and proportionate security measures and notify incidents with significant impact.",
+        "why_important": "NIS established the baseline EU expectation for cybersecurity controls and reportable-incident discipline.",
+        "oci_story": "Use IAM, monitoring, logging, alarms, and vulnerability reduction controls to show proportionate protection and operational visibility.",
+        "evidence_examples": [
+          "Monitoring alarms",
+          "Cloud Guard and vulnerability scanning",
+          "Logging and incident evidence"
+        ]
+      },
+      "Art.16": {
+        "title": "Security requirements and incident notification for digital service providers",
+        "summary": "Digital service providers must manage risk and notify incidents in line with their service exposure and dependency profile.",
+        "why_important": "This article is useful when positioning cloud-hosted services with demonstrable security operations and resilience controls.",
+        "oci_story": "Use API Gateway, WAF, Logging, and controlled administrative access to show managed digital-service risk reduction.",
+        "evidence_examples": [
+          "Protected internet-facing APIs",
+          "Access governance controls",
+          "Incident monitoring evidence"
+        ]
+      }
+    },
+    "nis2": {
+      "Art.20": {
+        "title": "Governance",
+        "summary": "Management bodies must approve and oversee cybersecurity risk-management measures and can be held accountable for non-compliance.",
+        "why_important": "This is where platform evidence needs to connect to governance accountability, not just technical configuration.",
+        "oci_story": "Use repeatable scan outputs, scorecards, and control ownership tied to OCI services so leadership can review posture and approve remediation priorities.",
+        "evidence_examples": [
+          "Executive scorecards",
+          "Risk treatment ownership",
+          "Control-review evidence"
+        ]
+      },
+      "Art.21": {
+        "title": "Cybersecurity risk-management measures",
+        "summary": "Entities must implement appropriate and proportionate technical, operational, and organizational measures including incident handling, business continuity, supply-chain security, crypto, MFA, and access control.",
+        "why_important": "This is the operational center of NIS2 and the main reason OCI-native security services matter in the demo.",
+        "oci_story": "Map IAM, Bastion, Vault, Data Safe, Logging, Cloud Guard, WAF, API Gateway, vulnerability scanning, and Full Stack DR to the Article 21 control themes.",
+        "evidence_examples": [
+          "MFA and least-privilege IAM",
+          "Logging and incident telemetry",
+          "Recovery and resilience patterns"
+        ]
+      },
+      "Art.23": {
+        "title": "Reporting obligations",
+        "summary": "Entities must follow staged reporting for significant incidents, including early warning, incident notification, and final reporting.",
+        "why_important": "The reporting clock makes observability, evidence retention, and incident orchestration board-level issues rather than optional extras.",
+        "oci_story": "Use Audit, Logging, Log Analytics, Service Connector Hub, Monitoring, and operational runbooks to compress time from detection to stakeholder-ready evidence.",
+        "evidence_examples": [
+          "Centralized event pipeline",
+          "Alerting and on-call escalation",
+          "Incident chronology and evidence export"
+        ],
+        "reporting_window": {
+          "early_warning": "within 24 hours",
+          "incident_notification": "within 72 hours",
+          "final_report": "within 1 month"
+        }
+      }
+    },
+    "dora": {
+      "Art.5": {
+        "title": "Governance and organization",
+        "summary": "Financial entities must define governance arrangements for digital operational resilience and accountability.",
+        "why_important": "DORA is not only about tools; it expects management-backed operational resilience structures and ownership.",
+        "oci_story": "Use compliance scorecards, runbooks, and evidence from OCI-native controls to connect technical posture with governance routines.",
+        "evidence_examples": [
+          "Operational resilience dashboards",
+          "Documented control ownership",
+          "Periodic posture reviews"
+        ]
+      },
+      "Art.6": {
+        "title": "ICT risk management framework",
+        "summary": "Entities must maintain a sound, comprehensive, and documented ICT risk-management framework covering prevention, detection, response, recovery, learning, and communication.",
+        "why_important": "This is the core DORA article for mapping OCI security, observability, and recovery controls.",
+        "oci_story": "Use IAM, Vault, Logging, Log Analytics, Monitoring, Cloud Guard, WAF, API Gateway, and recovery services to show the framework in practice.",
+        "evidence_examples": [
+          "Identity and encryption controls",
+          "Threat detection and alerting",
+          "Recovery-service and DR artifacts"
+        ]
+      },
+      "Art.11": {
+        "title": "Backup policies and restoration and recovery procedures and methods",
+        "summary": "Entities need continuity, backup, restoration, and recovery procedures that support resilience objectives.",
+        "why_important": "This article makes recoverability demonstrable and testable rather than assumed.",
+        "oci_story": "Use Full Stack DR, Recovery Service, cross-region backup patterns, and versioned storage to support credible recovery narratives.",
+        "evidence_examples": [
+          "DR protection groups",
+          "Backup and restore patterns",
+          "Recovery testing evidence"
+        ]
+      },
+      "Art.15": {
+        "title": "Testing of digital operational resilience",
+        "summary": "Entities must test resilience proportionately, including threat-led and scenario-based testing where applicable.",
+        "why_important": "A resilient control environment needs testing evidence, not just configuration evidence.",
+        "oci_story": "Use vulnerability scanning, failover exercises, WAF testing, and observability validation to support resilience-testing narratives.",
+        "evidence_examples": [
+          "Vulnerability scan targets",
+          "Recovery or failover exercises",
+          "Detection and alert validation"
+        ]
+      },
+      "Art.17": {
+        "title": "Classification of ICT-related incidents and major incidents",
+        "summary": "Entities must classify ICT incidents and support reporting workflows for major incidents.",
+        "why_important": "Strong observability and evidence handling determine whether DORA reporting and post-incident analysis are operationally credible.",
+        "oci_story": "Use Logging, Log Analytics, Service Connector Hub, Monitoring, and incident response workflows to classify and document ICT incidents consistently.",
+        "evidence_examples": [
+          "Incident categorization workflows",
+          "Centralized security telemetry",
+          "Post-incident evidence preservation"
+        ]
+      },
+      "Art.28": {
+        "title": "General principles for sound management of ICT third-party risk",
+        "summary": "Entities must manage concentration risk, supplier dependency, and third-party ICT relationships.",
+        "why_important": "This article matters when customer conversations shift from platform controls to supplier concentration and deployment-model choices.",
+        "oci_story": "Use deployment-option narratives, dedicated-region choices, and dependency mapping across OCI services to explain operational and sovereignty tradeoffs.",
+        "evidence_examples": [
+          "Dedicated Region / Sovereign Cloud options",
+          "Supplier-dependency mapping",
+          "Service dependency inventories"
+        ]
+      }
+    },
+    "eu_ai_act": {
+      "Art.9": {
+        "title": "Risk management system",
+        "summary": "High-risk AI systems require a documented, continuous risk-management system throughout the lifecycle.",
+        "why_important": "This is the core operational governance article for regulated AI systems.",
+        "oci_story": "Use project inventory, tagging, logging, and governance evidence from OCI services to connect AI assets to risk ownership and review loops.",
+        "evidence_examples": [
+          "AI asset inventory",
+          "Risk review cadence",
+          "Tagged project ownership"
+        ]
+      },
+      "Art.10": {
+        "title": "Data and data governance",
+        "summary": "High-risk AI systems require relevant, representative, and governed training, validation, and testing data practices.",
+        "why_important": "Data governance is where AI controls and classic privacy/security controls intersect.",
+        "oci_story": "Use private storage, versioning, Data Safe, logging, and customer-managed keys to show governed handling of AI-related datasets.",
+        "evidence_examples": [
+          "Dataset versioning",
+          "Access control and audit trails",
+          "Database discovery and masking evidence"
+        ]
+      },
+      "Art.12": {
+        "title": "Record-keeping",
+        "summary": "High-risk AI systems must enable automatic recording of events across the lifecycle where technically feasible.",
+        "why_important": "Without durable logs, post-incident reconstruction, oversight, and conformity evidence break down.",
+        "oci_story": "Use Logging, Log Analytics, Audit retention, and evidence-preservation controls to show event recording and traceability for AI workloads.",
+        "evidence_examples": [
+          "Structured service logs",
+          "Audit retention",
+          "Evidence export and chronology"
+        ]
+      },
+      "Art.15": {
+        "title": "Accuracy, robustness, and cybersecurity",
+        "summary": "High-risk AI systems must achieve appropriate accuracy and resilience and be protected against vulnerabilities and abuse.",
+        "why_important": "This article connects AI governance to the same hardening and monitoring controls required for broader cyber-resilience.",
+        "oci_story": "Use IAM, MFA, Vault, vulnerability scanning, Cloud Guard, WAF, API Gateway, and observability controls to support AI system robustness.",
+        "evidence_examples": [
+          "Identity and secret management",
+          "Vulnerability and posture findings",
+          "Protected model or API endpoints"
+        ]
+      },
+      "Art.50": {
+        "title": "Transparency obligations for certain AI systems",
+        "summary": "Certain AI systems must disclose that users are interacting with AI or that content has been generated or manipulated.",
+        "why_important": "This is the user-facing transparency article that often matters in demos, assistants, and content-generation workflows.",
+        "oci_story": "Use application-layer logging, observability, and governance documentation to prove where AI interactions occur and how transparency notices are enforced.",
+        "evidence_examples": [
+          "Application transparency controls",
+          "Interaction logs",
+          "Governance documentation"
+        ]
+      }
+    }
+  }
+}

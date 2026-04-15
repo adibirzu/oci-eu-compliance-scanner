@@ -1,0 +1,41 @@
+{
+  "domains": [
+    {
+      "domain": "EU deployment, residency, and sovereignty",
+      "oci_services": ["OCI EU public regions", "Oracle EU Sovereign Cloud", "Dedicated Region", "Object Storage", "Block Volume", "Autonomous Database"],
+      "supports": ["GDPR", "NIS2", "DORA"],
+      "why": "Lets you choose regional placement and build data-locality narratives for critical workloads."
+    },
+    {
+      "domain": "Identity, least privilege, and access governance",
+      "oci_services": ["OCI IAM", "Oracle Access Governance", "Bastion", "Certificates"],
+      "supports": ["GDPR", "NIS", "NIS2", "DORA", "EU AI Act"],
+      "why": "Supports strong authentication, segregation of duties, controlled administrative access, and access review patterns."
+    },
+    {
+      "domain": "Data protection and privacy controls",
+      "oci_services": ["Vault", "Key Management", "Data Safe", "Object Storage versioning", "Secrets"],
+      "supports": ["GDPR", "NIS2", "DORA", "EU AI Act"],
+      "why": "Supports encryption, key custody, database assessments, masking, discovery, and change traceability."
+    },
+    {
+      "domain": "Security monitoring and evidence",
+      "oci_services": ["Audit", "Logging", "Log Analytics", "Service Connector Hub", "Monitoring Alarms"],
+      "supports": ["GDPR", "NIS", "NIS2", "DORA", "EU AI Act"],
+      "why": "Provides event trails, observability pipelines, alerting, and forensic evidence for incidents and audits."
+    },
+    {
+      "domain": "Continuous posture and threat reduction",
+      "oci_services": ["Cloud Guard", "Security Zones", "Vulnerability Scanning Service", "WAF", "API Gateway"],
+      "supports": ["NIS", "NIS2", "DORA", "EU AI Act"],
+      "why": "Improves secure defaults, drift detection, internet-edge protection, and vulnerability reduction."
+    },
+    {
+      "domain": "Resilience and recovery",
+      "oci_services": ["Full Stack Disaster Recovery", "Recovery Service", "Cross-region backup patterns", "Autonomous Recovery Service"],
+      "supports": ["NIS2", "DORA"],
+      "why": "Supports continuity, tested recovery, and resilience requirements for critical services."
+    }
+  ]
+}
+
