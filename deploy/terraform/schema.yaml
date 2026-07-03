@@ -24,6 +24,8 @@ variableGroups:
       - vcn_cidr
       - subnet_cidr
       - existing_subnet_ocid
+      - api_ingress_cidr_blocks
+      - ssh_ingress_cidr_blocks
 
   - title: "IAM Configuration"
     variables:
@@ -32,6 +34,10 @@ variableGroups:
   - title: "Scanner Configuration"
     variables:
       - scanner_port
+      - allowed_origins
+      - scanner_api_token
+      - region_scope
+      - max_compartments
       - enable_daily_scan
       - scan_time_utc
       - repo_url
@@ -127,6 +133,52 @@ variables:
     title: "Scanner API Port"
     type: integer
     default: 8080
+
+  api_ingress_cidr_blocks:
+    title: "Scanner API Ingress CIDRs"
+    description: "CIDR blocks allowed to call the scanner API. For production, restrict this to OCI-DEMO/control-plane, VPN, or load-balancer CIDRs."
+    type: array
+    default:
+      - "0.0.0.0/0"
+    items:
+      type: string
+
+  ssh_ingress_cidr_blocks:
+    title: "SSH Ingress CIDRs"
+    description: "CIDR blocks allowed to SSH to the scanner instance."
+    type: array
+    default:
+      - "0.0.0.0/0"
+    items:
+      type: string
+
+  allowed_origins:
+    title: "Allowed Control Plane Origins"
+    description: "Comma-separated browser origins allowed by CORS. Defaults support cp.octodemo.cloud and any HTTPS cp.* domain."
+    type: string
+    default: "https://cp.octodemo.cloud,https://cp.*"
+
+  scanner_api_token:
+    title: "Scanner API Token"
+    description: "Optional bearer token required by the scanner API. Configure the same token in the control-plane proxy when set."
+    type: password
+    required: false
+
+  region_scope:
+    title: "Region Scope"
+    description: "Use subscribed for full customer-tenancy visibility across all subscribed OCI regions."
+    type: enum
+    default: "subscribed"
+    enum:
+      - "subscribed"
+      - "current"
+
+  max_compartments:
+    title: "Maximum Compartments"
+    description: "Safety cap for scans. 0 scans all active compartments in the tenancy."
+    type: integer
+    default: 0
+    minimum: 0
 
   enable_daily_scan:
     title: "Enable Daily Automated Scan"

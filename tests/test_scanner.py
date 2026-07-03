@@ -14,7 +14,7 @@ class FakeClient:
         self.tenancy = "ocid1.tenancy.oc1..example"
         self.region = "eu-frankfurt-1"
 
-    def query(self, args, timeout=90):
+    def query(self, args, timeout=90, region_override=None):
         key = tuple(args)
         mapping = {
             ("iam", "compartment", "list", "--compartment-id", self.tenancy, "--all"): [

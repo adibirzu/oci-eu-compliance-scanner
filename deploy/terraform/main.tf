@@ -85,6 +85,47 @@ variable "scanner_port" {
   default = 8080
 }
 
+variable "api_ingress_cidr_blocks" {
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+  description = "CIDR blocks allowed to reach the scanner API. Restrict this to OCI-DEMO/control-plane, VPN, or load-balancer CIDRs when known."
+}
+
+variable "ssh_ingress_cidr_blocks" {
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+  description = "CIDR blocks allowed to SSH to the scanner instance."
+}
+
+variable "allowed_origins" {
+  type        = string
+  default     = "https://cp.octodemo.cloud,https://cp.*"
+  description = "Comma-separated CORS origins for control-plane browser access. Wildcards are supported by the scanner service."
+}
+
+variable "scanner_api_token" {
+  type        = string
+  default     = ""
+  sensitive   = true
+  description = "Optional bearer token required by scanner API. Configure the same token in the control-plane proxy when set."
+}
+
+variable "region_scope" {
+  type        = string
+  default     = "subscribed"
+  description = "Use 'subscribed' for full regional visibility or 'current' to scan only the selected region."
+  validation {
+    condition     = contains(["current", "subscribed"], var.region_scope)
+    error_message = "region_scope must be either 'current' or 'subscribed'."
+  }
+}
+
+variable "max_compartments" {
+  type        = number
+  default     = 0
+  description = "Safety cap for compartments scanned. 0 scans every active compartment in the tenancy."
+}
+
 variable "enable_daily_scan" {
   type    = bool
   default = true
@@ -168,21 +209,27 @@ resource "oci_core_security_list" "sl" {
     protocol    = "all"
   }
 
-  ingress_security_rules {
-    source   = "0.0.0.0/0"
-    protocol = "6" # TCP
-    tcp_options {
-      min = 22
-      max = 22
+  dynamic "ingress_security_rules" {
+    for_each = var.ssh_ingress_cidr_blocks
+    content {
+      source   = ingress_security_rules.value
+      protocol = "6" # TCP
+      tcp_options {
+        min = 22
+        max = 22
+      }
     }
   }
 
-  ingress_security_rules {
-    source   = "0.0.0.0/0"
-    protocol = "6"
-    tcp_options {
-      min = var.scanner_port
-      max = var.scanner_port
+  dynamic "ingress_security_rules" {
+    for_each = var.api_ingress_cidr_blocks
+    content {
+      source   = ingress_security_rules.value
+      protocol = "6"
+      tcp_options {
+        min = var.scanner_port
+        max = var.scanner_port
+      }
     }
   }
 }
@@ -253,12 +300,17 @@ resource "oci_core_instance" "scanner" {
   metadata = {
     ssh_authorized_keys = var.ssh_public_key
     user_data = base64encode(templatefile("${path.module}/cloud-init.sh", {
-      tenancy_ocid = var.tenancy_ocid
-      scanner_port = var.scanner_port
-      enable_cron  = var.enable_daily_scan
-      scan_time    = var.scan_time_utc
-      repo_url     = var.repo_url
-      repo_branch  = var.repo_branch
+      tenancy_ocid      = var.tenancy_ocid
+      region            = var.region
+      scanner_port      = var.scanner_port
+      enable_cron       = var.enable_daily_scan
+      scan_time         = var.scan_time_utc
+      repo_url          = var.repo_url
+      repo_branch       = var.repo_branch
+      allowed_origins   = var.allowed_origins
+      scanner_api_token = var.scanner_api_token
+      region_scope      = var.region_scope
+      max_compartments  = var.max_compartments
     }))
   }
 

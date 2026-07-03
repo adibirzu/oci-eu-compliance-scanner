@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import fnmatch
+import hmac
 import json
+import os
 import threading
 from datetime import datetime, timezone
 from html import escape
@@ -21,6 +24,35 @@ _client: OCIClient | None = None
 _results_dir = Path("/tmp/eu-compliance-results")
 _scan_history: list[dict] = []
 MAX_HISTORY = 30
+DEFAULT_ALLOWED_ORIGINS = (
+    "https://cp.octodemo.cloud,"
+    "https://cp.*,"
+    "http://localhost:*,"
+    "http://127.0.0.1:*"
+)
+_allowed_origins: list[str] = []
+_api_token = ""
+
+
+def parse_allowed_origins(value: str) -> list[str]:
+    raw = value or os.environ.get("EU_COMPLIANCE_ALLOWED_ORIGINS", "") or DEFAULT_ALLOWED_ORIGINS
+    return [item.strip().rstrip("/") for item in raw.split(",") if item.strip()]
+
+
+def is_origin_allowed(origin: str, allowed_origins: list[str]) -> bool:
+    if not origin:
+        return True
+    normalized = origin.rstrip("/")
+    return any(fnmatch.fnmatchcase(normalized, pattern) for pattern in allowed_origins)
+
+
+def is_authorized(headers, api_token: str) -> bool:
+    if not api_token:
+        return True
+    auth = headers.get("Authorization", "")
+    header_token = headers.get("X-API-Token", "")
+    bearer = auth.removeprefix("Bearer ").strip() if auth.startswith("Bearer ") else ""
+    return hmac.compare_digest(bearer, api_token) or hmac.compare_digest(header_token, api_token)
 
 
 def _load_latest_from_disk() -> dict | None:
@@ -316,11 +348,21 @@ def render_homepage(results: dict | None = None) -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
+    def _cors(self) -> None:
+        origin = self.headers.get("Origin", "")
+        if is_origin_allowed(origin, _allowed_origins):
+            if origin:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-API-Token")
+
     def _json(self, payload: dict, status: int = 200) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        self._cors()
         self.end_headers()
         self.wfile.write(body)
 
@@ -329,23 +371,44 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
+        self._cors()
         self.end_headers()
         self.wfile.write(raw)
 
     def log_message(self, format: str, *args) -> None:
         return
 
+    def _public_path(self, path: str) -> bool:
+        return path in {"/", "/index.html", "/health"}
+
+    def _authorized(self, path: str) -> bool:
+        if self._public_path(path) or is_authorized(self.headers, _api_token):
+            return True
+        self._json({"error": "Unauthorized"}, status=401)
+        return False
+
+    def do_OPTIONS(self) -> None:
+        origin = self.headers.get("Origin", "")
+        if origin and not is_origin_allowed(origin, _allowed_origins):
+            self._json({"error": "Origin not allowed"}, status=403)
+            return
+        self._json({})
+
     def do_GET(self) -> None:
         global _latest_results
         parsed = urlparse(self.path)
         path = parsed.path
+        if not self._authorized(path):
+            return
         if path == "/health":
             self._json(
                 {
                     "status": "ok",
                     "scanner": VERSION,
                     "has_results": _latest_results is not None,
-                    "scan_running": _scan_running
+                    "scan_running": _scan_running,
+                    "auth_required": bool(_api_token),
+                    "allowed_origins": _allowed_origins,
                 }
             )
             return
@@ -403,6 +466,27 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"reporting_obligations": _latest_results.get("reporting_obligations", [])})
             return
 
+        if path == "/api/eu/visibility":
+            if _latest_results is None:
+                self._json(
+                    {
+                        "has_results": False,
+                        "scan_running": _scan_running,
+                        "message": "No scan results available. Run a scan first.",
+                    },
+                    status=404,
+                )
+                return
+            self._json(
+                {
+                    "has_results": True,
+                    "scan_scope": _latest_results.get("scan_scope", {}),
+                    "domain_scores": _latest_results.get("domain_scores", {}),
+                    "framework_scores": _latest_results.get("framework_scores", {}),
+                }
+            )
+            return
+
         if path == "/api/eu/nis-delta":
             self._json({"differences": FRAMEWORK_CATALOG["nis_delta"]})
             return
@@ -425,6 +509,9 @@ class Handler(BaseHTTPRequestHandler):
         self._json({"error": "Not found"}, status=404)
 
     def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        if not self._authorized(parsed.path):
+            return
         if self.path == "/api/eu/scan":
             self._json(trigger_scan())
             return
@@ -432,17 +519,33 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    global _client, _latest_results
+    global _client, _latest_results, _allowed_origins, _api_token
     parser = argparse.ArgumentParser(description="OCI EU compliance scanner API")
     parser.add_argument("--auth", default="config", choices=["config", "instance_principal"])
     parser.add_argument("--profile", default="DEFAULT")
     parser.add_argument("--tenancy", required=True)
     parser.add_argument("--region", default="")
+    parser.add_argument("--region-scope", default=os.environ.get("EU_COMPLIANCE_REGION_SCOPE", "subscribed"),
+                        choices=["current", "subscribed"])
+    parser.add_argument("--max-compartments", type=int,
+                        default=int(os.environ.get("EU_COMPLIANCE_MAX_COMPARTMENTS", "0")))
     parser.add_argument("--port", default=8080, type=int)
+    parser.add_argument("--allowed-origins", default=os.environ.get("EU_COMPLIANCE_ALLOWED_ORIGINS", ""))
+    parser.add_argument("--api-token-env", default="EU_COMPLIANCE_API_TOKEN")
     parser.add_argument("--scan-on-start", action="store_true")
     args = parser.parse_args()
 
-    _client = OCIClient(auth=args.auth, profile=args.profile, tenancy=args.tenancy, region=args.region)
+    _allowed_origins = parse_allowed_origins(args.allowed_origins)
+    _api_token = os.environ.get(args.api_token_env, "")
+
+    _client = OCIClient(
+        auth=args.auth,
+        profile=args.profile,
+        tenancy=args.tenancy,
+        region=args.region,
+        region_scope=args.region_scope,
+        max_compartments=args.max_compartments,
+    )
     _latest_results = _load_latest_from_disk()
     server = HTTPServer(("0.0.0.0", args.port), Handler)
     print(f"OCI EU compliance scanner listening on :{args.port}")

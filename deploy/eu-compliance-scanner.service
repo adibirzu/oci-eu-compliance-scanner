@@ -10,11 +10,16 @@ WorkingDirectory=/home/opc/eu-compliance-scanner
 ExecStart=/usr/bin/python3 server.py \
     AUTH_ARGS_PLACEHOLDER \
     --tenancy TENANCY_OCID_PLACEHOLDER \
+    REGION_ARGS_PLACEHOLDER \
     --port PORT_PLACEHOLDER \
     --scan-on-start
 Restart=always
 RestartSec=10
 Environment=PYTHONUNBUFFERED=1
+Environment=EU_COMPLIANCE_ALLOWED_ORIGINS=ALLOWED_ORIGINS_PLACEHOLDER
+Environment=EU_COMPLIANCE_API_TOKEN=API_TOKEN_PLACEHOLDER
+Environment=EU_COMPLIANCE_REGION_SCOPE=REGION_SCOPE_PLACEHOLDER
+Environment=EU_COMPLIANCE_MAX_COMPARTMENTS=MAX_COMPARTMENTS_PLACEHOLDER
 
 [Install]
 WantedBy=multi-user.target

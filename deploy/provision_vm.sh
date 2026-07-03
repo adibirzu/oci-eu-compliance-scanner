@@ -8,6 +8,7 @@ AUTH_MODE="instance_principal"
 SCANNER_PORT="8080"
 ENABLE_CRON="true"
 SCAN_TIME="02:00"
+REGION="${OCI_CLI_REGION:-}"
 APP_USER="${APP_USER:-opc}"
 
 while [[ $# -gt 0 ]]; do
@@ -18,6 +19,7 @@ while [[ $# -gt 0 ]]; do
         --scanner-port) SCANNER_PORT="$2"; shift 2 ;;
         --enable-cron) ENABLE_CRON="$2"; shift 2 ;;
         --scan-time) SCAN_TIME="$2"; shift 2 ;;
+        --region) REGION="$2"; shift 2 ;;
         --app-user) APP_USER="$2"; shift 2 ;;
         *)
             echo "Unknown arg: $1" >&2
@@ -73,7 +75,7 @@ rsync -az --delete \
 chown -R "$APP_USER":"$APP_USER" "$INSTALL_DIR"
 
 step "5/5" "Configuring and starting scanner service..."
-bash "$INSTALL_DIR/deploy/setup.sh" "$TENANCY_OCID" "$AUTH_MODE" "$SCANNER_PORT" "$ENABLE_CRON" "$SCAN_TIME"
+bash "$INSTALL_DIR/deploy/setup.sh" "$TENANCY_OCID" "$AUTH_MODE" "$SCANNER_PORT" "$ENABLE_CRON" "$SCAN_TIME" "$REGION"
 
 echo ">>> Waiting for local scanner health..."
 for _ in $(seq 1 30); do

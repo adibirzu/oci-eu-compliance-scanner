@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -76,11 +77,23 @@ class Check:
 class OCIClient:
     """Minimal OCI CLI wrapper."""
 
-    def __init__(self, auth: str = "config", profile: str = "DEFAULT", tenancy: str = "", region: str = ""):
+    def __init__(
+        self,
+        auth: str = "config",
+        profile: str = "DEFAULT",
+        tenancy: str = "",
+        region: str = "",
+        region_scope: str = "subscribed",
+        max_compartments: int = 0,
+    ):
         self.auth = auth
         self.profile = profile
         self.tenancy = tenancy
         self.region = region
+        self.region_scope = region_scope
+        self.max_compartments = max(0, max_compartments)
+        self.query_failures: list[dict[str, str]] = []
+        self._scan_regions_cache: list[str] | None = None
         self.cli = self._find_cli()
 
     @staticmethod
@@ -95,14 +108,15 @@ class OCIClient:
             return found
         raise RuntimeError("OCI CLI not found. Install with: pip install oci-cli")
 
-    def query(self, args: list[str], timeout: int = 90) -> list | dict | str:
+    def query(self, args: list[str], timeout: int = 90, region_override: str | None = None) -> list | dict | str:
         cmd = [self.cli] + args
         if self.auth == "instance_principal":
             cmd += ["--auth", "instance_principal"]
         else:
             cmd += ["--profile", self.profile]
-        if self.region:
-            cmd += ["--region", self.region]
+        effective_region = self.region if region_override is None else region_override
+        if effective_region:
+            cmd += ["--region", effective_region]
         cmd += ["--output", "json"]
 
         try:
@@ -110,11 +124,49 @@ class OCIClient:
             if result.returncode == 0 and result.stdout.strip():
                 payload = json.loads(result.stdout)
                 return payload.get("data", payload)
+            if result.returncode != 0:
+                self._record_failure(args, effective_region, result.stderr)
         except (subprocess.TimeoutExpired, json.JSONDecodeError):
+            self._record_failure(args, effective_region, "OCI CLI timed out or returned invalid JSON")
             return []
-        except Exception:
+        except Exception as exc:
+            self._record_failure(args, effective_region, str(exc))
             return []
         return []
+
+    def _record_failure(self, args: list[str], region: str, error: str) -> None:
+        self.query_failures.append(
+            {
+                "command": " ".join(args[:4]),
+                "region": region or self.region or "",
+                "error": (error or "").strip()[:300],
+            }
+        )
+        if len(self.query_failures) > 100:
+            self.query_failures.pop(0)
+
+    @property
+    def scan_regions(self) -> list[str]:
+        if self._scan_regions_cache is not None:
+            return self._scan_regions_cache
+        if self.region_scope == "current":
+            self._scan_regions_cache = [self.region] if self.region else [""]
+            return self._scan_regions_cache
+
+        regions = []
+        subscriptions = self.query(["iam", "region-subscription", "list", "--tenancy-id", self.tenancy])
+        if isinstance(subscriptions, list):
+            for item in subscriptions:
+                name = item.get("region-name") or item.get("regionName") or item.get("region_name")
+                status = (item.get("status") or item.get("lifecycle-state") or "").upper()
+                if name and status in ("", "READY", "ACTIVE"):
+                    regions.append(name)
+        if not regions and self.region:
+            regions = [self.region]
+        if not regions:
+            regions = [""]
+        self._scan_regions_cache = sorted(set(regions))
+        return self._scan_regions_cache
 
 
 class EUComplianceScanner:
@@ -186,12 +238,20 @@ class EUComplianceScanner:
             self._auth_policy = item if isinstance(item, dict) else {}
         return self._auth_policy
 
-    def _query_across_compartments(self, args: list[str], max_compartments: int = 6) -> list[dict]:
+    def _query_across_compartments(self, args: list[str], max_compartments: int | None = None) -> list[dict]:
         all_items: list[dict] = []
-        for compartment_id in self.compartments[:max_compartments]:
-            items = self.oci.query(args + ["--compartment-id", compartment_id, "--all"])
-            if isinstance(items, list):
-                all_items.extend(items)
+        compartments = self.compartments
+        explicit_limit = getattr(self.oci, "max_compartments", 0)
+        if explicit_limit > 0:
+            compartments = compartments[:explicit_limit]
+        for region in getattr(self.oci, "scan_regions", [""]):
+            for compartment_id in compartments:
+                items = self.oci.query(
+                    args + ["--compartment-id", compartment_id, "--all"],
+                    region_override=region,
+                )
+                if isinstance(items, list):
+                    all_items.extend(items)
         return all_items
 
     @property
@@ -619,6 +679,7 @@ class EUComplianceScanner:
             "nis_delta": FRAMEWORK_CATALOG["nis_delta"],
             "reporting_obligations": self._build_reporting_obligations(article_coverage),
             "oci_capability_map": OCI_CAPABILITY_MAP["domains"],
+            "scan_scope": self._scan_scope(),
             "sovereignty": {
                 "current_region": region,
                 "current_region_is_europe": _is_europe_region(region),
@@ -627,6 +688,22 @@ class EUComplianceScanner:
                 "recommended_deployment_options": ["OCI EU public region", "Oracle EU Sovereign Cloud", "Dedicated Region"]
             },
             "disclaimer": "Capability readiness scanner only; legal applicability and sufficiency require compliance, privacy, risk, and legal review."
+        }
+
+    def _scan_scope(self) -> dict[str, Any]:
+        explicit_limit = getattr(self.oci, "max_compartments", 0)
+        compartments_scanned = min(len(self.compartments), explicit_limit) if explicit_limit else len(self.compartments)
+        failures = getattr(self.oci, "query_failures", [])
+        return {
+            "tenancy": self.tenancy,
+            "region_scope": getattr(self.oci, "region_scope", "current"),
+            "regions_scanned": getattr(self.oci, "scan_regions", [""]),
+            "compartments_discovered": len(self.compartments),
+            "compartments_scanned": compartments_scanned,
+            "max_compartments": explicit_limit,
+            "full_compartment_visibility": explicit_limit == 0,
+            "query_failures_count": len(failures),
+            "query_failures_sample": failures[:10],
         }
 
     def _build_domain_scores(self) -> dict[str, dict[str, int]]:
@@ -699,6 +776,10 @@ class EUComplianceScanner:
                         "summary": meta.get("summary", ""),
                         "why_important": meta.get("why_important", ""),
                         "oci_story": meta.get("oci_story", ""),
+                        "legal_basis": meta.get("legal_basis", ""),
+                        "source_url": meta.get("source_url", ""),
+                        "operator_responsibility": meta.get("operator_responsibility", ""),
+                        "requirements": meta.get("requirements", []),
                         "evidence_examples": meta.get("evidence_examples", []),
                         "reporting_window": meta.get("reporting_window"),
                         "status": status,
@@ -843,11 +924,22 @@ def main() -> None:
     parser.add_argument("--profile", default="DEFAULT")
     parser.add_argument("--tenancy", required=True)
     parser.add_argument("--region", default="")
+    parser.add_argument("--region-scope", default=os.getenv("EU_COMPLIANCE_REGION_SCOPE", "subscribed"),
+                        choices=["current", "subscribed"])
+    parser.add_argument("--max-compartments", type=int,
+                        default=int(os.getenv("EU_COMPLIANCE_MAX_COMPARTMENTS", "0")))
     parser.add_argument("--output", default="")
     args = parser.parse_args()
 
     scanner = EUComplianceScanner(
-        OCIClient(auth=args.auth, profile=args.profile, tenancy=args.tenancy, region=args.region)
+        OCIClient(
+            auth=args.auth,
+            profile=args.profile,
+            tenancy=args.tenancy,
+            region=args.region,
+            region_scope=args.region_scope,
+            max_compartments=args.max_compartments,
+        )
     )
     results = scanner.run()
     payload = json.dumps(results, indent=2)

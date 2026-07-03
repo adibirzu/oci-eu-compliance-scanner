@@ -102,6 +102,26 @@
         "summary": "Management bodies must approve and oversee cybersecurity risk-management measures and can be held accountable for non-compliance.",
         "why_important": "This is where platform evidence needs to connect to governance accountability, not just technical configuration.",
         "oci_story": "Use repeatable scan outputs, scorecards, and control ownership tied to OCI services so leadership can review posture and approve remediation priorities.",
+        "legal_basis": "Directive (EU) 2022/2555 Article 20",
+        "source_url": "https://eur-lex.europa.eu/eli/dir/2022/2555/en",
+        "operator_responsibility": "Customer/entity governance obligation. OCI scanner evidence can support management review, but approval, supervision, training, and accountability remain with the entity.",
+        "requirements": [
+          {
+            "id": "Art.20(1)",
+            "title": "Management approval and supervision",
+            "description": "Management bodies must approve the cybersecurity risk-management measures and oversee their implementation."
+          },
+          {
+            "id": "Art.20(2)",
+            "title": "Management training",
+            "description": "Management bodies must follow training and encourage regular cybersecurity training for employees."
+          },
+          {
+            "id": "Art.20(3)",
+            "title": "Accountability",
+            "description": "Member States must ensure management bodies can be held liable for infringements of Article 21 obligations."
+          }
+        ],
         "evidence_examples": [
           "Executive scorecards",
           "Risk treatment ownership",
@@ -113,6 +133,61 @@
         "summary": "Entities must implement appropriate and proportionate technical, operational, and organizational measures including incident handling, business continuity, supply-chain security, crypto, MFA, and access control.",
         "why_important": "This is the operational center of NIS2 and the main reason OCI-native security services matter in the demo.",
         "oci_story": "Map IAM, Bastion, Vault, Data Safe, Logging, Cloud Guard, WAF, API Gateway, vulnerability scanning, and Full Stack DR to the Article 21 control themes.",
+        "legal_basis": "Directive (EU) 2022/2555 Article 21",
+        "source_url": "https://eur-lex.europa.eu/eli/dir/2022/2555/en",
+        "operator_responsibility": "Shared evidence model. OCI can supply technical control evidence; the entity must define proportional risk treatment, policies, training, supplier governance, and incident operating procedures.",
+        "requirements": [
+          {
+            "id": "Art.21(2)(a)",
+            "title": "Risk analysis and information-system security policies",
+            "description": "Documented cyber risk analysis and information-system security policies."
+          },
+          {
+            "id": "Art.21(2)(b)",
+            "title": "Incident handling",
+            "description": "Processes to detect, analyze, contain, respond to, and learn from incidents."
+          },
+          {
+            "id": "Art.21(2)(c)",
+            "title": "Business continuity and crisis management",
+            "description": "Backup management, disaster recovery, and crisis-management capability."
+          },
+          {
+            "id": "Art.21(2)(d)",
+            "title": "Supply-chain security",
+            "description": "Security of supply chain and supplier relationships, including direct suppliers and service providers."
+          },
+          {
+            "id": "Art.21(2)(e)",
+            "title": "Secure acquisition, development, maintenance, and vulnerability handling",
+            "description": "Security in network and information-system acquisition, development and maintenance, including vulnerability handling and disclosure."
+          },
+          {
+            "id": "Art.21(2)(f)",
+            "title": "Effectiveness assessment",
+            "description": "Policies and procedures to assess the effectiveness of cybersecurity risk-management measures."
+          },
+          {
+            "id": "Art.21(2)(g)",
+            "title": "Cyber hygiene and training",
+            "description": "Basic cyber hygiene practices and cybersecurity training."
+          },
+          {
+            "id": "Art.21(2)(h)",
+            "title": "Cryptography and encryption",
+            "description": "Policies and procedures regarding cryptography and, where appropriate, encryption."
+          },
+          {
+            "id": "Art.21(2)(i)",
+            "title": "Human resources security, access control, and asset management",
+            "description": "HR security, access-control policies, and asset management."
+          },
+          {
+            "id": "Art.21(2)(j)",
+            "title": "MFA, continuous authentication, and secure communications",
+            "description": "Use of MFA or continuous authentication and secured voice, video, text, and emergency communication systems where appropriate."
+          }
+        ],
         "evidence_examples": [
           "MFA and least-privilege IAM",
           "Logging and incident telemetry",
@@ -124,6 +199,26 @@
         "summary": "Entities must follow staged reporting for significant incidents, including early warning, incident notification, and final reporting.",
         "why_important": "The reporting clock makes observability, evidence retention, and incident orchestration board-level issues rather than optional extras.",
         "oci_story": "Use Audit, Logging, Log Analytics, Service Connector Hub, Monitoring, and operational runbooks to compress time from detection to stakeholder-ready evidence.",
+        "legal_basis": "Directive (EU) 2022/2555 Article 23",
+        "source_url": "https://eur-lex.europa.eu/eli/dir/2022/2555/en",
+        "operator_responsibility": "Entity-side reporting obligation. OCI telemetry can support evidence collection and chronology reconstruction, but the entity files notifications with the relevant CSIRT or competent authority.",
+        "requirements": [
+          {
+            "id": "Art.23(4)(a)",
+            "title": "Early warning",
+            "description": "Submit an early warning without undue delay and in any event within 24 hours after becoming aware of a significant incident."
+          },
+          {
+            "id": "Art.23(4)(b)",
+            "title": "Incident notification",
+            "description": "Submit an incident notification without undue delay and in any event within 72 hours after becoming aware of a significant incident."
+          },
+          {
+            "id": "Art.23(4)(d)",
+            "title": "Final report",
+            "description": "Submit a final report not later than one month after the incident notification."
+          }
+        ],
         "evidence_examples": [
           "Centralized event pipeline",
           "Alerting and on-call escalation",
